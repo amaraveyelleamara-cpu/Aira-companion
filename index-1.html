@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aira — Your Companion</title>
+<style>
+:root{--bg:#171326;--card:#241d38;--accent:#c9a7ff;--text:#f8f3ff;--muted:#c9bfd8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#38294d,var(--bg) 60%);color:var(--text);font-family:system-ui,Arial,sans-serif;min-height:100vh;padding:16px}
+main{max-width:680px;margin:auto}.top{text-align:center;padding:10px 0 18px}.avatar{width:145px;height:145px;border-radius:50%;margin:auto auto 10px;background:linear-gradient(135deg,#e8c7ff,#8c72ae);display:grid;place-items:center;font-size:72px;box-shadow:0 0 35px #b994ff55;animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-7px)}}h1{margin:4px 0;font-size:29px}.sub{color:var(--muted);font-size:14px}
+.panel{background:#241d38dd;border:1px solid #ffffff18;border-radius:20px;padding:14px;box-shadow:0 12px 35px #0004}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}select,button,input{font:inherit;border-radius:12px;border:1px solid #ffffff25;padding:11px;background:#342a49;color:var(--text)}button{cursor:pointer}button.primary{background:#a47ad4;color:#170f24;border:0;font-weight:700}button:active{transform:scale(.98)}
+#chat{height:310px;overflow:auto;padding:8px;display:flex;flex-direction:column;gap:10px}.msg{max-width:88%;padding:10px 13px;border-radius:15px;line-height:1.4;white-space:pre-wrap}.aira{background:#3a2e50;align-self:flex-start}.you{background:#76579b;align-self:flex-end}
+.row{display:flex;gap:8px;margin-top:10px}.row input{flex:1;min-width:0}.row button{white-space:nowrap}.hint{color:var(--muted);font-size:12px;margin:10px 2px 0}.status{min-height:20px;color:#d8c4f5;font-size:13px;margin:7px 2px}
+</style>
+</head>
+<body><main>
+<header class="top"><div class="avatar" aria-label="Aira avatar">🌙</div><h1>Aira</h1><div class="sub">Your friendly Tamil & English companion</div></header>
+<section class="panel">
+<div class="controls">
+<select id="lang" aria-label="Language"><option value="en-IN">English</option><option value="ta-IN">தமிழ்</option></select>
+<button id="voice">🔊 Voice: On</button><button id="clear">Clear chat</button>
+</div>
+<div id="chat" aria-live="polite"></div>
+<div class="status" id="status">Aira is ready. Type or tap the microphone.</div>
+<div class="row"><input id="input" placeholder="Message Aira…" autocomplete="off"><button class="primary" id="send">Send</button><button id="mic" title="Speak">🎙️</button></div>
+<div class="hint">This version works in your browser with prepared responses. It does not send your messages to a server or connect to a real AI model.</div>
+</section></main>
+<script>
+const chat=document.getElementById('chat'), input=document.getElementById('input'), lang=document.getElementById('lang'), status=document.getElementById('status');
+let voiceOn=true;
+function add(text,who){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d}
+function say(text){if(!voiceOn||!('speechSynthesis'in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=lang.value;const vs=speechSynthesis.getVoices();const match=vs.find(v=>v.lang.toLowerCase().startsWith(lang.value.slice(0,2)));if(match)u.voice=match;u.rate=0.96;speechSynthesis.speak(u)}
+function reply(q){const s=q.toLowerCase();const tamil=lang.value==='ta-IN';
+if(/^(hi|hello|hey|வணக்கம்|ஹாய்)/i.test(q))return tamil?'வணக்கம்! இன்று எப்படி இருக்கிறாய்?':'Hi! How is your day going?';
+if(/your name|உன் பெயர்|யார் நீ/.test(s))return tamil?'என் பெயர் Aira. உன்னுடன் பேச நான் இங்கே இருக்கிறேன்!':'I’m Aira! I’m your friendly little browser companion.';
+if(/how are you|நலமா|எப்படி இருக்க/.test(s))return tamil?'நான் நன்றாக இருக்கிறேன்! நீ எப்படி இருக்கிறாய்?':'I’m doing well, thanks for asking. How are you?';
+if(/sad|upset|கவலை|சோகம்|வருத்தம்/.test(s))return tamil?'அது கேட்டு வருத்தமாக இருக்கிறது. பேச விரும்பினால் நான் கேட்கிறேன்.':'I’m sorry things feel difficult. If you want to talk about it, I’m listening.';
+if(/happy|excited|சந்தோஷம்|மகிழ்ச்சி/.test(s))return tamil?'அருமை! அந்த மகிழ்ச்சியை கொண்டாடு!':'That’s lovely! I’m glad you have something to feel happy about.';
+if(/study|homework|படிப்பு|வீட்டுப்பாடம்/.test(s))return tamil?'சரி! எந்தப் பாடம் அல்லது தலைப்பில் உதவி வேண்டும்?':'Let’s tackle it one step at a time. Which subject are you working on?';
+if(/joke|சிரிக்க|ஜோக்/.test(s))return tamil?'ஒரு புத்தகம் ஏன் மருத்துவரிடம் சென்றது? அதற்கு நிறைய பக்கவிளைவுகள் இருந்ததாம்!':'Why did the computer go to the doctor? It caught a virus!';
+if(/time|நேரம்/.test(s))return tamil?'நேரத்தைப் பார்க்க உன் சாதனத்தின் கடிகாரத்தைப் பயன்படுத்து.':'You can check the clock on your tablet for the exact time.';
+return tamil?'சுவாரஸ்யமாக இருக்கிறது! இன்னும் கொஞ்சம் சொல்ல முடியுமா?':'That’s interesting. Tell me a little more so I can understand.';
+}
+function send(){const q=input.value.trim();if(!q)return;add(q,'you');input.value='';const a=reply(q);add(a,'aira');say(a)}
+document.getElementById('send').onclick=send;input.addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+document.getElementById('voice').onclick=()=>{voiceOn=!voiceOn;document.getElementById('voice').textContent=voiceOn?'🔊 Voice: On':'🔇 Voice: Off';if(!voiceOn)speechSynthesis.cancel()};
+document.getElementById('clear').onclick=()=>{chat.innerHTML='';add(lang.value==='ta-IN'?'வணக்கம்! நான் Aira. என்ன பேசலாம்?':'Hi! I’m Aira. What shall we talk about?','aira')};
+document.getElementById('mic').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){status.textContent='Speech recognition is not supported in this browser. Please type instead.';return;}const r=new SR();r.lang=lang.value;r.interimResults=false;r.maxAlternatives=1;status.textContent='Listening…';r.onresult=e=>{input.value=e.results[0][0].transcript;status.textContent='Got it!';send()};r.onerror=e=>status.textContent='Microphone issue: '+e.error+'. You can type instead.';r.onend=()=>{if(status.textContent==='Listening…')status.textContent='Ready.'};r.start()};
+add('Hi! I’m Aira. You can chat with me in English or Tamil. 💜','aira');
+</script></body></html>
